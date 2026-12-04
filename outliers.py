@@ -32,9 +32,8 @@ def detect_outliers_mad(returns, window=63, threshold=3.5):
     )
     scaled_mad = 1.4826 * rolling_mad
     deviations = returns - rolling_median
-    modified_z = (deviations / scaled_mad).mask(
-        (scaled_mad == 0) & (deviations == 0), 0.0
-    )
+    scale = scaled_mad.mask(scaled_mad <= 1e-10, historical.rolling(window=window).std()).clip(lower=1e-10)
+    modified_z = deviations / scale
     is_outlier = modified_z.abs() > threshold
     return {"modified_z": modified_z, "is_outlier": is_outlier,
             "n_outliers": int(is_outlier.sum())}
